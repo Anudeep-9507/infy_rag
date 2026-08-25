@@ -1,0 +1,91 @@
+# ==============================================================================
+# 1. Maven / Java Generated Files
+# ==============================================================================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# ==============================================================================
+# 2. IDE / Editor Files
+# ==============================================================================
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+bin/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# ==============================================================================
+# 3. Operating System / Environment Files
+# ==============================================================================
+# Mac
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==============================================================================
+# 4. Spring Boot / Application Secrets & Local Config
+# ==============================================================================
+# Ignore local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Ignore local configuration overrides containing secrets
+application-local.properties
+application-local.yml
+application-secrets.properties
+application-secrets.yml
+application-*.local.properties
+application-*.local.yml
+
+# Note: Default application.properties and application.yml are intentionally
+# NOT ignored, as they should be committed with placeholders for secrets.
+
+# ==============================================================================
+# 5. Logs and Runtime Files
+# ==============================================================================
+logs/
+*.log
+*.tmp
+*.temp
+
+# ==============================================================================
+# 6. Database / Local Development Artifacts
+# ==============================================================================
+# Ignore local scratch directories used for testing or extracting DB artifacts
+scratch_mariadb/
+
+# ==============================================================================
+# 7. RAG / AI Project Safety & Sensitive Files
+# ==============================================================================
+# Ignore private keys, keystores, and certificate files
+*.pem
+*.key
+*.pkcs12
+*.p12
+*.jks
+
+# Ignore generic credentials files
+credentials.json
+client_secret.json
