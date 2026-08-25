@@ -15,8 +15,9 @@ export class AppointmentService {
     return this.http.get<AppointmentSlotDto[]>(`${this.baseUrl}/appointments/slots?type=${type}`);
   }
 
-  bookAppointment(request: BookAppointmentRequest): Observable<AppointmentResponse> {
-    return this.http.post<AppointmentResponse>(`${this.baseUrl}/appointments/book`, request);
+  bookAppointment(request: BookAppointmentRequest, type: AppointmentType): Observable<AppointmentResponse> {
+    const endpoint = type === 'FRESH' ? 'fresh/book' : 'renewal/book';
+    return this.http.post<AppointmentResponse>(`${this.baseUrl}/appointments/${endpoint}`, request);
   }
 
   getAppointmentStatus(appointmentId: string): Observable<AppointmentResponse> {

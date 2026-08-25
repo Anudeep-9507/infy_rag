@@ -23,6 +23,7 @@ interface ChatMessage {
       <div class="chat-header">
         <h2>Passport AI Assistant</h2>
         <div class="toggle-container">
+          <button (click)="newChat()" class="btn-new-chat" *ngIf="messages.length > 0">New Chat</button>
           <label class="toggle-switch">
             <input type="checkbox" [(ngModel)]="isStreamMode">
             <span class="slider"></span>
@@ -47,13 +48,15 @@ interface ChatMessage {
               <div class="citation-cards">
                 <div class="citation-card" *ngFor="let citation of msg.citations">
                   <div class="citation-header">
-                    <span class="file-name">{{ citation.fileName }}</span>
-                    <span class="page-number" *ngIf="citation.pageNumber">Page {{ citation.pageNumber }}</span>
+                    <span class="file-name">{{ citation.documentCode }} v{{ citation.version }}</span>
+                    <span class="page-number" *ngIf="citation.page">Page {{ citation.page }}</span>
                   </div>
                   <div class="citation-body">
-                    {{ citation.content.substring(0, 150) }}{{ citation.content.length > 150 ? '...' : '' }}
+                    <strong>{{ citation.title }}</strong>
+                    <br/>
+                    <small>Type: {{ citation.docType }} | Effective: {{ citation.effectiveDate }}</small>
+                    <span *ngIf="citation.section"> | Section: {{ citation.section }}</span>
                   </div>
-                  <a *ngIf="citation.sourceLink" [href]="citation.sourceLink" target="_blank" class="source-link">View Source</a>
                 </div>
               </div>
             </div>
@@ -82,6 +85,8 @@ interface ChatMessage {
     .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
     .chat-header h2 { margin: 0; color: #1e293b; font-size: 1.25rem; font-family: 'Inter', sans-serif; }
     .toggle-container { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-new-chat { padding: 0.4rem 0.8rem; background: #e2e8f0; color: #475569; border: none; border-radius: 0.25rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-new-chat:hover { background: #cbd5e1; }
     .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
     .toggle-switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 24px; }
@@ -148,6 +153,11 @@ export class ChatComponent implements AfterViewChecked {
     this.scrollToBottom();
   }
 
+  newChat() {
+    this.messages = [];
+    this.sessionId = undefined;
+  }
+
   scrollToBottom(): void {
     try {
       this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
@@ -178,8 +188,8 @@ export class ChatComponent implements AfterViewChecked {
     }
   }
 
-  handleSyncChat(message: string) {
-    this.chatService.syncChat({ message, sessionId: this.sessionId }).subscribe({
+  handleSyncChat(query: string) {
+    this.chatService.syncChat({ query, sessionId: this.sessionId }).subscribe({
       next: async (res) => {
         this.sessionId = res.sessionId;
         const html = await this.parseMarkdown(res.answer);
@@ -212,7 +222,7 @@ export class ChatComponent implements AfterViewChecked {
           'Content-Type': 'application/json',
           'X-User-Role': role
         },
-        body: JSON.stringify({ message, sessionId: this.sessionId })
+        body: JSON.stringify({ query: message, sessionId: this.sessionId })
       });
 
       if (!response.ok || !response.body) {

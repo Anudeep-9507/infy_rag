@@ -12,14 +12,14 @@ export class MonitoringService {
   private baseUrl = environment.apiBaseUrl;
 
   getSlaMetrics(): Observable<SlaMetrics> {
-    return this.http.get<SlaMetrics>(`${this.baseUrl}/monitoring/metrics/sla`);
+    return this.http.get<SlaMetrics>(`${this.baseUrl}/monitoring/slas/pv`);
   }
 
   getQueueMetrics(): Observable<QueueMetrics> {
-    return this.http.get<QueueMetrics>(`${this.baseUrl}/monitoring/metrics/queue`);
+    return this.http.get<QueueMetrics>(`${this.baseUrl}/monitoring/queue`);
   }
 
   getCapacityMetrics(): Observable<CapacityMetrics> {
-    return this.http.get<CapacityMetrics>(`${this.baseUrl}/monitoring/metrics/capacity`);
+    return this.http.get<CapacityMetrics>(`${this.baseUrl}/monitoring/capacity`);
   }
 }

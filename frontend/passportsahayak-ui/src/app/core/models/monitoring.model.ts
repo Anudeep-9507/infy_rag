@@ -1,17 +1,23 @@
 export interface SlaMetrics {
-  averagePvProcessingTimeDays: number;
-  percentageCompletedWithinSla: number;
-  statusDistribution: { [key: string]: number };
+  slaDays: number;
+  totalApplications: number;
+  withinSla: number;
+  breached: number;
+}
+
+export interface PskQueue {
+  pskCode: string;
+  queueCount: number;
 }
 
 export interface QueueMetrics {
-  totalPendingVerifications: number;
-  highPriorityPending: number;
-  pendingByRegion: { [key: string]: number };
+  totalQueued: number;
+  psks: PskQueue[];
 }
 
 export interface CapacityMetrics {
-  currentDailyCapacity: number;
-  bookedAppointments: number;
+  totalCapacity: number;
+  booked: number;
+  available: number;
   utilizationPercentage: number;
 }

@@ -1,18 +1,22 @@
 export interface ChatRequest {
-  message: string;
+  query: string;
   sessionId?: string;
 }
 
 export interface Citation {
-  id: string;
-  content: string;
-  fileName: string;
-  sourceLink?: string;
-  pageNumber?: number;
+  documentCode: string;
+  title: string;
+  version: string;
+  page?: number;
+  section?: string;
+  docType: string;
+  effectiveDate: string;
+  chunkIndex: number;
 }
 
 export interface RagResponse {
   answer: string;
   citations: Citation[];
   sessionId: string;
+  escalated?: boolean;
 }

@@ -31,21 +31,25 @@ import { forkJoin } from 'rxjs';
           </div>
           <div class="card-body">
             <div class="main-metric">
-              <span class="value">{{ slaMetrics?.percentageCompletedWithinSla | number:'1.0-1' }}%</span>
-              <span class="label">Within SLA (21 days)</span>
+              <span class="value">{{ getSlaPercentage() | number:'1.0-1' }}%</span>
+              <span class="label">Within SLA ({{ slaMetrics?.slaDays || 21 }} days)</span>
             </div>
             
             <div class="progress-bar-container">
               <div class="progress-bar" 
-                   [style.width.%]="slaMetrics?.percentageCompletedWithinSla"
-                   [ngClass]="getSlaClass(slaMetrics?.percentageCompletedWithinSla || 0)">
+                   [style.width.%]="getSlaPercentage()"
+                   [ngClass]="getSlaClass(getSlaPercentage())">
               </div>
             </div>
             
             <div class="sub-metrics">
               <div class="sub-metric">
-                <span class="sub-label">Avg. PV Processing Time:</span>
-                <span class="sub-value">{{ slaMetrics?.averagePvProcessingTimeDays | number:'1.1-1' }} days</span>
+                <span class="sub-label">Total Applications:</span>
+                <span class="sub-value">{{ slaMetrics?.totalApplications || 0 }}</span>
+              </div>
+              <div class="sub-metric">
+                <span class="sub-label">Breached SLA:</span>
+                <span class="sub-value warning">{{ slaMetrics?.breached || 0 }}</span>
               </div>
             </div>
           </div>
@@ -73,11 +77,15 @@ import { forkJoin } from 'rxjs';
             <div class="sub-metrics">
               <div class="sub-metric">
                 <span class="sub-label">Booked:</span>
-                <span class="sub-value">{{ capacityMetrics?.bookedAppointments }}</span>
+                <span class="sub-value">{{ capacityMetrics?.booked || 0 }}</span>
               </div>
               <div class="sub-metric">
                 <span class="sub-label">Total Capacity:</span>
-                <span class="sub-value">{{ capacityMetrics?.currentDailyCapacity }}</span>
+                <span class="sub-value">{{ capacityMetrics?.totalCapacity || 0 }}</span>
+              </div>
+              <div class="sub-metric">
+                <span class="sub-label">Available:</span>
+                <span class="sub-value">{{ capacityMetrics?.available || 0 }}</span>
               </div>
             </div>
           </div>
@@ -91,23 +99,16 @@ import { forkJoin } from 'rxjs';
           </div>
           <div class="card-body">
             <div class="main-metric">
-              <span class="value">{{ queueMetrics?.totalPendingVerifications }}</span>
+              <span class="value">{{ queueMetrics?.totalQueued || 0 }}</span>
               <span class="label">Total Pending</span>
             </div>
             
-            <div class="sub-metrics">
-              <div class="sub-metric">
-                <span class="sub-label">High Priority (Tatkaal):</span>
-                <span class="sub-value warning">{{ queueMetrics?.highPriorityPending }}</span>
-              </div>
-            </div>
-            
-            <div class="regional-stats" *ngIf="queueMetrics?.pendingByRegion">
-              <h4>By Region</h4>
+            <div class="regional-stats" *ngIf="queueMetrics?.psks?.length">
+              <h4>By PSK</h4>
               <ul>
-                <li *ngFor="let region of getRegionKeys()">
-                  <span>{{ region }}</span>
-                  <span class="badge">{{ queueMetrics!.pendingByRegion[region] }}</span>
+                <li *ngFor="let psk of queueMetrics!.psks">
+                  <span>{{ psk.pskCode }}</span>
+                  <span class="badge">{{ psk.queueCount }}</span>
                 </li>
               </ul>
             </div>
@@ -205,7 +206,8 @@ export class DashboardComponent implements OnInit {
     return 'bg-red';
   }
 
-  getRegionKeys(): string[] {
-    return this.queueMetrics?.pendingByRegion ? Object.keys(this.queueMetrics.pendingByRegion) : [];
+  getSlaPercentage(): number {
+    if (!this.slaMetrics || this.slaMetrics.totalApplications === 0) return 0;
+    return (this.slaMetrics.withinSla / this.slaMetrics.totalApplications) * 100;
   }
 }

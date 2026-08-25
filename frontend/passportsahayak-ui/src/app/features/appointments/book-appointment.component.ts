@@ -153,7 +153,7 @@ export class BookAppointmentComponent implements OnInit {
       arn: this.arn,
       date: this.selectedSlot.date,
       time: this.selectedSlot.time
-    }).subscribe({
+    }, this.appointmentType).subscribe({
       next: (res) => {
         this.bookingResult = res;
         this.bookingSuccess = true;
